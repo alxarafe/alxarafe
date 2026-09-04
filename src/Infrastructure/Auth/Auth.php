@@ -114,6 +114,10 @@ abstract class Auth
         $user = User::find($userId);
         self::$user = $user;
 
+        // Anonymous preferences must not override the authenticated user's
+        // persisted preferences during or after login.
+        PreferenceResolver::clearPersonalCookies();
+
         $token = self::generateToken();
 
         if (isset(self::$user)) {
@@ -131,6 +135,8 @@ abstract class Auth
 
         setcookie(self::COOKIE_USER, (string)$userId, $cookie_options);
         setcookie(self::COOKIE_NAME, $token, $cookie_options);
+
+        PreferenceResolver::synchronizeForUser(self::$user);
     }
 
     private static function generateToken(): string
@@ -151,6 +157,7 @@ abstract class Auth
         setcookie(self::COOKIE_USER, '', $cookie_options);
         setcookie(self::COOKIE_NAME, '', $cookie_options);
         self::$user = null;
+        PreferenceResolver::clearPersonalCookies();
     }
 
     /**

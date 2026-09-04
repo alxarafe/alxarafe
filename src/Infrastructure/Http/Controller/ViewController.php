@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace Alxarafe\Infrastructure\Http\Controller;
 
 use Alxarafe\Infrastructure\Persistence\Config;
+use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Alxarafe\Infrastructure\Http\Controller\Trait\ViewTrait;
 use Alxarafe\Infrastructure\Lib\Messages;
 use Alxarafe\Infrastructure\Lib\Trans;
@@ -78,7 +80,7 @@ abstract class ViewController extends GenericController
 
         // 1. Active Theme templates (Highest priority)
         // Convention: {base}/templates/themes/{theme}/ (Blade layout/partials override)
-        $theme = Config::getConfig()?->main->theme ?? 'default';
+        $theme = PreferenceResolver::theme(Auth::$user);
         if ($theme !== 'default') {
             if ($appPath !== null && is_dir($appPath . '/templates/themes/' . $theme)) {
                 $this->addTemplatesPath($appPath . '/templates/themes/' . $theme);
@@ -106,7 +108,7 @@ abstract class ViewController extends GenericController
 
         // Initialize language only if not already set by dispatcher
         if (!Trans::wasSet()) {
-            Trans::setLang($this->config->main->language ?? Trans::FALLBACK_LANG);
+            Trans::setLang(PreferenceResolver::language(Auth::$user));
         }
 
         // Inject $me as the controller itself, preserving property access

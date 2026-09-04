@@ -158,7 +158,7 @@ final class User extends Model
 
     public function getLanguage(): string
     {
-        return $this->language ?? \Alxarafe\Infrastructure\Persistence\Config::getConfig()->main->language ?? 'en';
+        return \Alxarafe\Infrastructure\Auth\PreferenceResolver::language($this);
     }
 
     public function getTimezone(): string
@@ -168,7 +168,7 @@ final class User extends Model
 
     public function getTheme(): string
     {
-        return $this->theme ?? \Alxarafe\Infrastructure\Persistence\Config::getConfig()->main->theme ?? 'default';
+        return \Alxarafe\Infrastructure\Auth\PreferenceResolver::theme($this);
     }
 
     public function getDefaultPage(): string

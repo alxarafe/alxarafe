@@ -416,7 +416,11 @@ class ConfigController extends ResourceController
         // Initialize language only if not already set by dispatcher
         // (Dispatcher applies full cascade: config → user preference → cookie)
         if (!Trans::wasSet()) {
-            Trans::setLang($this->config->main->language ?? Trans::FALLBACK_LANG);
+            Trans::setLang(
+                \Alxarafe\Infrastructure\Auth\PreferenceResolver::language(
+                    \Alxarafe\Infrastructure\Auth\Auth::$user
+                )
+            );
         }
 
         $this->checkDatabaseStatus();

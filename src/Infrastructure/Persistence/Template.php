@@ -21,6 +21,8 @@ namespace Alxarafe\Infrastructure\Persistence;
 
 use Alxarafe\Infrastructure\Persistence\Config;
 use Alxarafe\Infrastructure\Lib\Functions;
+use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Illuminate\View\Component;
 use Jenssegers\Blade\Blade;
 
@@ -74,10 +76,7 @@ class Template
         // Initialize Blade if paths are set
         if ($this->blade === null && !empty($this->paths)) {
             // Theme-specific cache path to avoid cross-theme component spills
-            $theme = \Alxarafe\Infrastructure\Persistence\Config::getConfig()?->main->theme ?? 'default';
-            if (isset($_COOKIE['alx_theme'])) {
-                $theme = $_COOKIE['alx_theme'];
-            }
+            $theme = PreferenceResolver::theme(Auth::$user);
             
             $cachePath = constant('BASE_PATH') . '/../var/cache/blade/' . $theme;
             if (!is_dir($cachePath)) {

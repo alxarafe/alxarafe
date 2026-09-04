@@ -27,6 +27,7 @@ use Alxarafe\Infrastructure\Tools\Debug;
 use Modules\Admin\Controller\ErrorController;
 use DebugBar\DebugBarException;
 use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 
 class WebDispatcher extends Dispatcher
 {
@@ -200,40 +201,14 @@ class WebDispatcher extends Dispatcher
             require_once $filename;
         }
 
-        $theme = 'default';
-        $language = \Alxarafe\Infrastructure\Lib\Trans::FALLBACK_LANG;
-
         try {
-            $config = Config::getConfig();
-            if ($config && isset($config->main)) {
-                $theme = $config->main->theme ?? $theme;
-                $language = $config->main->language ?? $language;
-            }
+            $user = Auth::isLogged() ? Auth::$user : null;
         } catch (\Throwable $e) {
-            // Config unavailable — use defaults
+            $user = null;
         }
 
-        try {
-            if (Auth::isLogged() && Auth::$user) {
-                $userTheme = Auth::$user->getTheme();
-                if (!empty($userTheme)) {
-                    $theme = $userTheme;
-                }
-
-                if (!empty(Auth::$user->language)) {
-                    $language = Auth::$user->language;
-                }
-            }
-        } catch (\Throwable $e) {
-            // Auth/DB unavailable — continue without user preferences
-        }
-
-        if (isset($_COOKIE['alx_theme'])) {
-            $theme = $_COOKIE['alx_theme'];
-        }
-        if (isset($_COOKIE['alx_lang'])) {
-            $language = $_COOKIE['alx_lang'];
-        }
+        $theme = PreferenceResolver::theme($user);
+        $language = PreferenceResolver::language($user);
 
         // Emergency fallback: If it's an error controller, force default theme
         if ($module === 'Admin' && $controller === 'Error') {

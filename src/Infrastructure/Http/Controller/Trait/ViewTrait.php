@@ -138,7 +138,10 @@ trait ViewTrait
             if (str_contains($msg, '/themes/') || str_contains($file, '/themes/')) {
                 if (isset($_COOKIE['alx_theme']) && $_COOKIE['alx_theme'] !== 'default') {
                     // Try to reset theme and redirect back
-                    setcookie('alx_theme', 'default', time() + (86400 * 30), '/');
+                    \Alxarafe\Infrastructure\Auth\PreferenceResolver::setTheme(
+                        'default',
+                        \Alxarafe\Infrastructure\Auth\Auth::$user
+                    );
                     if (!headers_sent()) {
                         header('Location: ' . ($_SERVER['REQUEST_URI'] ?? '/'));
                         exit('Theme reset due to error. Redirecting...');
