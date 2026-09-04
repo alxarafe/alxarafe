@@ -136,14 +136,16 @@ trait ViewTrait
 
             // Self-healing: If the error comes from a theme, try to reset it
             if (str_contains($msg, '/themes/') || str_contains($file, '/themes/')) {
-                if (isset($_COOKIE['alx_theme']) && $_COOKIE['alx_theme'] !== 'default') {
-                    // Try to reset theme and redirect back
-                    \Alxarafe\Infrastructure\Auth\PreferenceResolver::setTheme(
-                        'default',
-                        \Alxarafe\Infrastructure\Auth\Auth::$user
-                    );
-                    if (!headers_sent()) {
-                        header('Location: ' . ($_SERVER['REQUEST_URI'] ?? '/'));
+                $alreadyRecovering = ($_GET['_alx_theme_recovery'] ?? null) === '1';
+                $activeTheme = \Alxarafe\Infrastructure\Auth\PreferenceResolver::theme(
+                    \Alxarafe\Infrastructure\Auth\Auth::$user
+                );
+                if (!$alreadyRecovering && $activeTheme !== 'default' && !headers_sent()) {
+                    // Override only the request preference. Never persist recovery in the user.
+                    if (\Alxarafe\Infrastructure\Auth\PreferenceResolver::setTheme('default')) {
+                        $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+                        $separator = str_contains($requestUri, '?') ? '&' : '?';
+                        header('Location: ' . $requestUri . $separator . '_alx_theme_recovery=1');
                         exit('Theme reset due to error. Redirecting...');
                     }
                 }

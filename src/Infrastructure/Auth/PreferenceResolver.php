@@ -51,16 +51,18 @@ final class PreferenceResolver
         );
     }
 
-    public static function clearPersonalCookies(): void
+    public static function clearPersonalCookies(): bool
     {
-        self::expireCookie(self::THEME_COOKIE);
-        self::expireCookie(self::LANGUAGE_COOKIE);
+        $themeCleared = self::expireCookie(self::THEME_COOKIE);
+        $languageCleared = self::expireCookie(self::LANGUAGE_COOKIE);
+        return $themeCleared && $languageCleared;
     }
 
-    public static function synchronizeForUser(?User $user): void
+    public static function synchronizeForUser(?User $user): bool
     {
-        self::writeCookie(self::THEME_COOKIE, self::theme($user));
-        self::writeCookie(self::LANGUAGE_COOKIE, self::language($user));
+        $themeWritten = self::writeCookie(self::THEME_COOKIE, self::theme($user));
+        $languageWritten = self::writeCookie(self::LANGUAGE_COOKIE, self::language($user));
+        return $themeWritten && $languageWritten;
     }
 
     private static function resolve(
@@ -70,7 +72,13 @@ final class PreferenceResolver
         string $fallback,
         array $available
     ): string {
-        foreach ([$_COOKIE[$cookie] ?? null, $user, $global, $fallback] as $candidate) {
+        $cookieValue = $_COOKIE[$cookie] ?? null;
+        if ($cookieValue !== null && (!is_string($cookieValue) || !in_array($cookieValue, $available, true))) {
+            self::expireCookie($cookie);
+            $cookieValue = null;
+        }
+
+        foreach ([$cookieValue, $user, $global, $fallback] as $candidate) {
             if (is_string($candidate) && in_array($candidate, $available, true)) {
                 return $candidate;
             }
@@ -89,12 +97,15 @@ final class PreferenceResolver
                 return false;
             }
         }
-        self::writeCookie($cookie, $value);
-        return true;
+        return self::writeCookie($cookie, $value);
     }
 
     private static function global(string $name): mixed
     {
+        if ($name === 'theme' && defined('THEME_SKIN')) {
+            return constant('THEME_SKIN');
+        }
+
         try {
             return Config::getConfig()->main->{$name} ?? null;
         } catch (\Throwable) {
@@ -102,16 +113,24 @@ final class PreferenceResolver
         }
     }
 
-    private static function writeCookie(string $name, string $value): void
+    private static function writeCookie(string $name, string $value): bool
     {
+        if (headers_sent() || !setcookie($name, $value, self::cookieOptions(time() + self::COOKIE_LIFETIME))) {
+            return false;
+        }
+
         $_COOKIE[$name] = $value;
-        setcookie($name, $value, self::cookieOptions(time() + self::COOKIE_LIFETIME));
+        return true;
     }
 
-    private static function expireCookie(string $name): void
+    private static function expireCookie(string $name): bool
     {
+        if (headers_sent() || !setcookie($name, '', self::cookieOptions(time() - 3600))) {
+            return false;
+        }
+
         unset($_COOKIE[$name]);
-        setcookie($name, '', self::cookieOptions(time() - 3600));
+        return true;
     }
 
     private static function cookieOptions(int $expires): array

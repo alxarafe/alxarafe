@@ -10,6 +10,8 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Schema\Blueprint;
 use Modules\Admin\Model\User;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionClass;
 use stdClass;
 
@@ -80,6 +82,8 @@ class PreferenceResolverTest extends TestCase
         self::assertSame('alternative', PreferenceResolver::theme($user));
         self::assertSame('es', PreferenceResolver::language($user));
 
+        self::assertArrayNotHasKey(PreferenceResolver::THEME_COOKIE, $_COOKIE);
+        self::assertArrayNotHasKey(PreferenceResolver::LANGUAGE_COOKIE, $_COOKIE);
         $this->setGlobalPreferences('missing-theme', 'missing-language');
         self::assertSame('default', PreferenceResolver::theme($user));
         self::assertSame(Trans::FALLBACK_LANG, PreferenceResolver::language($user));
@@ -153,6 +157,77 @@ class PreferenceResolverTest extends TestCase
         self::assertStringNotContainsString('Config::setConfig', file_get_contents(
             __DIR__ . '/../../src/Modules/Admin/Controller/AuthController.php'
         ));
+    }
+
+    public function testInvalidAuthenticationCookieCannotExposeUserPreferences(): void
+    {
+        $user = $this->persistedUser('cyberpunk', 'fr');
+        $user->saveToken('valid-token');
+        Auth::$user = $user;
+        $_COOKIE['alxarafe_login_user'] = (string)$user->id;
+        $_COOKIE['alxarafe_login'] = 'forged-token';
+
+        self::assertFalse(Auth::isLogged());
+        self::assertNull(Auth::$user);
+        self::assertSame('alternative', PreferenceResolver::theme(Auth::$user));
+        self::assertSame('es', PreferenceResolver::language(Auth::$user));
+    }
+
+    public function testUserGettersRemainIndependentFromRequestCookies(): void
+    {
+        $user = $this->user('cyberpunk', 'fr');
+        $_COOKIE[PreferenceResolver::THEME_COOKIE] = 'high-contrast';
+        $_COOKIE[PreferenceResolver::LANGUAGE_COOKIE] = 'en';
+
+        self::assertSame('cyberpunk', $user->getTheme());
+        self::assertSame('fr', $user->getLanguage());
+        self::assertSame('high-contrast', PreferenceResolver::theme($user));
+        self::assertSame('en', PreferenceResolver::language($user));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testThemeSkinRemainsTheGlobalThemeContract(): void
+    {
+        define('THEME_SKIN', 'cyberpunk');
+        $manager = new \Alxarafe\Infrastructure\Persistence\Frontend\ThemeManager();
+
+        self::assertSame('cyberpunk', PreferenceResolver::theme());
+        self::assertSame('cyberpunk', $manager->getActiveSkin());
+    }
+
+    public function testThemeRecoveryNeverPersistsTheFallbackAndHasALoopGuard(): void
+    {
+        $trait = file_get_contents(
+            __DIR__ . '/../../src/Infrastructure/Http/Controller/Trait/ViewTrait.php'
+        );
+
+        self::assertNotFalse($trait);
+        self::assertStringContainsString("\$_GET['_alx_theme_recovery']", $trait);
+        self::assertStringContainsString("PreferenceResolver::setTheme('default')", $trait);
+        self::assertStringNotContainsString(
+            "PreferenceResolver::setTheme(\n                        'default',",
+            $trait
+        );
+    }
+
+    public function testThemeResetControlsUseTheServerEndpoint(): void
+    {
+        $dispatcher = file_get_contents(
+            __DIR__ . '/../../src/Infrastructure/Tools/Dispatcher/WebDispatcher.php'
+        );
+        $errorTemplate = file_get_contents(
+            __DIR__ . '/../../src/Modules/Admin/Templates/page/error.blade.php'
+        );
+
+        foreach ([$dispatcher, $errorTemplate] as $source) {
+            self::assertIsString($source);
+            self::assertStringNotContainsString('document.cookie', $source);
+            self::assertStringContainsString(
+                'controller=Auth&amp;action=setTheme&amp;theme=default',
+                $source
+            );
+        }
     }
 
     private function user(string $theme, string $language): User

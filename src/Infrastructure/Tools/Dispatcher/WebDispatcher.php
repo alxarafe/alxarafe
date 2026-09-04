@@ -151,7 +151,7 @@ class WebDispatcher extends Dispatcher
 
             echo '<div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">';
             echo '<a href="/" style="background:#e94560; color:white; padding:12px 24px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block;">Volver a Inicio</a>';
-            echo '<button onclick="document.cookie=\'alx_theme=default; path=/\'; location.href=\'index.php\';" style="background:#0f3460; color:white; padding:12px 24px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">Reiniciar Tema (Reset)</button>';
+            echo '<a href="/index.php?module=Admin&amp;controller=Auth&amp;action=setTheme&amp;theme=default" style="background:#0f3460; color:white; padding:12px 24px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit; text-decoration:none;">Reiniciar Tema (Reset)</a>';
             echo '</div>';
 
             echo "<h2>Stack Trace</h2>";

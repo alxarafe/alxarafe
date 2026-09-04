@@ -43,8 +43,11 @@ abstract class Auth
 
     public static function isLogged(): bool
     {
-        if (defined('ALX_TESTING') && defined('ALX_TEST_USER')) {
-            if (!self::$user && !empty(ALX_TEST_USER)) {
+        self::$user = null;
+
+        $hasAuthenticationCookies = isset($_COOKIE[self::COOKIE_USER]) || isset($_COOKIE[self::COOKIE_NAME]);
+        if (!$hasAuthenticationCookies && defined('ALX_TESTING') && defined('ALX_TEST_USER')) {
+            if (!empty(ALX_TEST_USER)) {
                 // Mock user object
                 self::$user = new User();
                 self::$user->id = 1;
@@ -61,20 +64,18 @@ abstract class Auth
         }
 
         try {
-            /** @var User|null $user */
-            $user = User::find($userId);
-            self::$user = $user;
-        } catch (\Exception $e) {
+            /** @var User|null $candidate */
+            $candidate = User::find($userId);
+        } catch (\Throwable $e) {
             return false;
         }
 
-        if (!self::$user) {
+        if (!$candidate || !is_string($candidate->token) || !hash_equals($candidate->token, (string)$token)) {
             return false;
         }
 
-
-
-        return self::$user->token === $token;
+        self::$user = $candidate;
+        return true;
     }
 
     /**
