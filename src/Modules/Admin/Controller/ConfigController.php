@@ -577,8 +577,8 @@ class ConfigController extends ResourceController
                         break;
                     case 'cache':
                         // Clear blade and resources cache
-                        $count = Functions::recursiveRemove(constant('BASE_PATH') . '/../var/cache/blade');
-                        $count += Functions::recursiveRemove(constant('BASE_PATH') . '/../var/cache/resources');
+                        $count = Functions::recursiveRemove(constant('APP_PATH') . '/var/cache/blade');
+                        $count += Functions::recursiveRemove(constant('APP_PATH') . '/var/cache/resources');
                         Messages::addMessage(Trans::_('cache_cleared', ['count' => $count]));
                         break;
                     case 'full':

@@ -39,7 +39,7 @@ jobs:
           
       - name: Install Composer dependencies
         run: |
-          composer update --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs
+          composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs
 
       - name: Publish framework assets (manual)
         run: |
@@ -51,15 +51,12 @@ jobs:
           mkdir -p deploy
           
           # 1. Copy the entire repository into deploy/
-          rsync -av --exclude='.git' --exclude='node_modules' --exclude='deploy' --exclude='.github' --exclude='Tests' --exclude='skeleton/Tests' ./ deploy/
+          rsync -av --exclude='.git' --exclude='.env' --exclude='config.json' --exclude='node_modules' --exclude='deploy' --exclude='.github' --exclude='Tests' --exclude='skeleton/Tests' --exclude='var' --exclude='uploads' ./ deploy/
           
           # 2. Map skeleton/public to public_html
           mv deploy/skeleton/public deploy/public_html
           
-          # 3. Patch index.php so APP_PATH points to skeleton
-          sed -i "s|\$baseAppPath = __DIR__ . '/../';|\$baseAppPath = __DIR__ . '/../skeleton';|" deploy/public_html/index.php
-          
-          # 4. Clear stale Blade cache
+          # 3. Clear stale Blade cache (APP_PATH/var/cache/blade)
           rm -rf deploy/skeleton/var/cache/blade
           mkdir -p deploy/skeleton/var/cache/blade
           chmod -R 775 deploy/skeleton/var/cache
@@ -68,7 +65,7 @@ jobs:
       - name: Deploy to server via SSH
         uses: Burnett01/rsync-deployments@v8
         with:
-          switches: -avzr --delete --exclude='vendor/' --exclude='.git/' --exclude='node_modules/' --exclude='config/config.json' --exclude='public_html/docs/'
+          switches: -avzr --delete --exclude='vendor/' --exclude='.git/' --exclude='node_modules/' --exclude='config/config.json' --exclude='skeleton/config/config.json' --exclude='.env' --exclude='public_html/docs/' --exclude='skeleton/var/' --exclude='var/' --exclude='public_html/uploads/'
           path: ./deploy/
           remote_path: /home/u826748402/domains/alxarafe.com/
           remote_host: ${{ secrets.SSH_HOST }}
@@ -87,3 +84,8 @@ jobs:
             cd domains/alxarafe.com/
             # Use specific PHP version for composer on Hostinger
             /opt/cloudlinux/alt-php82/root/usr/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --ignore-platform-reqs
+
+            # Invalidate the real runtime cache, preserving all other app data.
+            rm -rf skeleton/var/cache/blade
+            mkdir -p skeleton/var/cache/blade
+            chmod -R 775 skeleton/var/cache

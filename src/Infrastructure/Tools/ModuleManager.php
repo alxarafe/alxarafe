@@ -178,10 +178,10 @@ abstract class ModuleManager
      */
     public static function routes(): array
     {
-        $base_path = realpath(constant('BASE_PATH') . '/..');
+        $base_path = constant('APP_PATH');
         $result = [];
         $result[] = [
-            'path' => $base_path . '/vendor/alxarafe/alxarafe/src/Modules',
+            'path' => constant('ALX_PATH') . '/src/Modules',
             'namespace' => 'Modules',
         ];
         $result[] = [

@@ -37,6 +37,7 @@ jobs:
 
       - name: PHPUnit Tests
         env:
+          ALX_DEMO_TEST_HOST: mysql
           DB_HOST: mysql
           DB_USER: root
           DB_PASS: root

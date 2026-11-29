@@ -19,7 +19,7 @@
 
 namespace Modules\Admin\Seeders;
 
-use Alxarafe\Infrastructure\Persistence\Model\Model;
+use Modules\Admin\Service\DemoMode;
 use Alxarafe\Infrastructure\Persistence\Seeder;
 use Modules\Admin\Model\User;
 
@@ -37,39 +37,81 @@ class UserSeeder extends Seeder
      */
     protected function run($modelClass): void
     {
-        $password = 'password';
-        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+        self::restoreAccounts();
+    }
 
-        $modelClass::create([
-            'name' => 'admin',
-            'email' => 'admin@alxarafe.com',
-            'password' => $hashedPassword,
-            'is_admin' => true,
-        ]);
+    /**
+     * Restore the deterministic demo accounts without touching unrelated users.
+     *
+     * Existing accounts keep their role and personal preferences; credentials,
+     * display name and administrator flag are reset to the documented values.
+     *
+     * @return int Number of demo accounts restored.
+     */
+    public static function resetDemoAccounts(): int
+    {
+        if (!DemoMode::isEnabled()) {
+            throw new \RuntimeException('Demo mode is disabled. Refusing to reset demo accounts.');
+        }
 
-        $modelClass::create([
-            'name' => 'user',
-            'email' => 'user@alxarafe.com',
-            'password' => $hashedPassword,
-        ]);
+        return User::getConnectionResolver()->connection()->transaction(fn (): int => self::restoreAccounts());
+    }
 
-        $modelClass::create([
-            'name' => 'tester',
-            'email' => 'tester@alxarafe.com',
-            'password' => $hashedPassword,
-        ]);
+    private static function restoreAccounts(): int
+    {
+        $accounts = [
+            ['name' => 'admin', 'email' => 'admin@alxarafe.com', 'is_admin' => true],
+            ['name' => 'user', 'email' => 'user@alxarafe.com', 'is_admin' => false],
+            ['name' => 'tester', 'email' => 'tester@alxarafe.com', 'is_admin' => false],
+            ['name' => 'gestor', 'email' => 'gestor@alxarafe.com', 'is_admin' => false],
+            ['name' => 'auditor', 'email' => 'auditor@alxarafe.com', 'is_admin' => false],
+        ];
 
-        $modelClass::create([
-            'name' => 'gestor',
-            'email' => 'gestor@alxarafe.com',
-            'password' => $hashedPassword,
-        ]);
+        $hashedPassword = password_hash('password', PASSWORD_BCRYPT);
+        $restored = 0;
 
-        $modelClass::create([
-            'name' => 'auditor',
-            'email' => 'auditor@alxarafe.com',
-            'password' => $hashedPassword,
-        ]);
+        foreach ($accounts as $account) {
+            $user = User::query()->where('email', $account['email'])->first();
+
+            if ($user === null) {
+                $nameConflict = User::query()->where('name', $account['name'])->first();
+                if ($nameConflict !== null) {
+                    throw new \RuntimeException(sprintf(
+                        'Cannot restore demo account "%s": the name is already used by %s.',
+                        $account['name'],
+                        $nameConflict->email
+                    ));
+                }
+
+                $user = new User();
+                $user->email = $account['email'];
+            } else {
+                $nameConflict = User::query()
+                    ->where('name', $account['name'])
+                    ->whereKeyNot($user->getKey())
+                    ->first();
+
+                if ($nameConflict !== null) {
+                    throw new \RuntimeException(sprintf(
+                        'Cannot restore demo account "%s": the name is already used by %s.',
+                        $account['name'],
+                        $nameConflict->email
+                    ));
+                }
+            }
+
+            $user->name = $account['name'];
+            $user->password = $hashedPassword;
+            $user->is_admin = $account['is_admin'];
+
+            if (!$user->save()) {
+                throw new \RuntimeException('Could not save demo account: ' . $account['email']);
+            }
+
+            $restored++;
+        }
+
+        return $restored;
     }
 
     protected static function model(): string

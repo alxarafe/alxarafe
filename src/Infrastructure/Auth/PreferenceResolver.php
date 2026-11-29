@@ -12,9 +12,14 @@ final class PreferenceResolver
     public const THEME_COOKIE = 'alx_theme';
     public const LANGUAGE_COOKIE = 'alx_lang';
     private const COOKIE_LIFETIME = 2592000;
+    private static ?string $themeOverride = null;
 
     public static function theme(?User $user = null): string
     {
+        if (self::$themeOverride !== null) {
+            return self::$themeOverride;
+        }
+
         return self::resolve(
             self::THEME_COOKIE,
             $user?->theme,
@@ -33,6 +38,16 @@ final class PreferenceResolver
             Trans::FALLBACK_LANG,
             array_keys(Trans::getAvailableLanguagesWithFlags())
         );
+    }
+
+    public static function overrideThemeForRequest(string $theme): void
+    {
+        self::$themeOverride = in_array($theme, array_keys(Functions::getThemes()), true) ? $theme : 'default';
+    }
+
+    public static function clearThemeOverride(): void
+    {
+        self::$themeOverride = null;
     }
 
     public static function setTheme(string $value, ?User $user = null): bool

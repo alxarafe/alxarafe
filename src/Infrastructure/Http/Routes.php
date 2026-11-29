@@ -79,13 +79,7 @@ abstract class Routes
 
         foreach ($searchCategories as $class => $route) {
             $namespacePrefix = str_starts_with($class, 'Modules') ? 'Modules' : $class;
-            
-            if (str_starts_with($class, 'Modules')) {
-                // If it's a module route, it could be a relative path from BASE_PATH or an absolute path
-                $full_path = is_dir($route) ? $route : realpath(constant('BASE_PATH') . '/../' . $route);
-            } else {
-                $full_path = realpath(constant('BASE_PATH') . '/../' . $route);
-            }
+            $full_path = self::resolveSearchPath($route);
 
             // Skip if path already scanned or doesn't exist
             if (empty($full_path) || !is_dir($full_path) || in_array($full_path, $scanned_paths)) {
@@ -118,6 +112,29 @@ abstract class Routes
         }
 
         return $routes;
+    }
+
+    private static function resolveSearchPath(string $route): ?string
+    {
+        if ($route === '') {
+            return null;
+        }
+
+        $isAbsolute = str_starts_with($route, '/')
+            || preg_match('/^[A-Za-z]:[\\\\\\/]/', $route) === 1;
+
+        if ($isAbsolute) {
+            $path = realpath($route);
+            return $path !== false ? $path : null;
+        }
+
+        $appPath = defined('APP_PATH') ? constant('APP_PATH') : null;
+        if (empty($appPath)) {
+            return null;
+        }
+
+        $path = realpath(rtrim($appPath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($route, '/\\'));
+        return $path !== false ? $path : null;
     }
 
     /**

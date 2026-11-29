@@ -89,6 +89,11 @@ if (!$config || !isset($config->db)) {
     exit(1);
 }
 
+if (!\Modules\Admin\Service\DemoMode::isEnabled()) {
+    fwrite(STDERR, "Demo mode is disabled. Refusing to reset the database.\n");
+    exit(1);
+}
+
 try {
     echo "Connecting to database: {$config->db->name}..." . PHP_EOL;
     $db = Database::createConnection($config->db);

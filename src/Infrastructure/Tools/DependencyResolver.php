@@ -37,7 +37,7 @@ class DependencyResolver
      */
     private static function getCachePath(): string
     {
-        $basePath = realpath(constant('BASE_PATH') . '/..');
+        $basePath = constant('APP_PATH');
         return $basePath . '/var/cache/dependency_graph.php';
     }
 

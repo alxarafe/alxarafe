@@ -163,7 +163,7 @@ abstract class Trans
     {
         $alxPath = defined('ALX_PATH') ? constant('ALX_PATH') : null;
         $searchPaths = [
-            realpath(constant('BASE_PATH') . '/../Lang'),
+            realpath(constant('APP_PATH') . '/Lang'),
             realpath($alxPath . '/src/Lang'),
         ];
 

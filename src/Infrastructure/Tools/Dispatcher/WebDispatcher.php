@@ -50,7 +50,7 @@ class WebDispatcher extends Dispatcher
                 define('BASE_PATH', dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__));
             }
             if (!defined('APP_PATH')) {
-                $appPath = realpath(BASE_PATH . '/..');
+                $appPath = realpath(BASE_PATH . (is_dir(BASE_PATH . '/../skeleton/Modules') ? '/../skeleton' : '/..'));
                 if (!$appPath) {
                     $appPath = dirname(BASE_PATH);
                 }
@@ -58,14 +58,7 @@ class WebDispatcher extends Dispatcher
             }
 
             if (!defined('ALX_PATH')) {
-                // If src exists in APP_PATH, it means framework and app are in same root
-                if (is_dir(constant('APP_PATH') . '/src/Infrastructure')) {
-                    define('ALX_PATH', constant('APP_PATH'));
-                } else {
-                    // Try to guess from vendor or parent
-                    $alxPath = realpath(constant('APP_PATH') . '/vendor/alxarafe/alxarafe');
-                    define('ALX_PATH', $alxPath ?: dirname(constant('APP_PATH')));
-                }
+                define('ALX_PATH', dirname(__DIR__, 4));
             }
 
             // Asset auto-publication check
@@ -207,13 +200,17 @@ class WebDispatcher extends Dispatcher
             $user = null;
         }
 
+        // Error pages must never depend on a user-selected theme that may be
+        // the cause of the failure. The override is request-scoped so every
+        // consumer (Template, ViewController, partials) resolves the same theme.
+        if ($module === 'Admin' && $controller === 'Error') {
+            PreferenceResolver::overrideThemeForRequest('default');
+        } else {
+            PreferenceResolver::clearThemeOverride();
+        }
+
         $theme = PreferenceResolver::theme($user);
         $language = PreferenceResolver::language($user);
-
-        // Emergency fallback: If it's an error controller, force default theme
-        if ($module === 'Admin' && $controller === 'Error') {
-            $theme = 'default';
-        }
 
         \Alxarafe\Infrastructure\Lib\Trans::setLang($language);
 
@@ -226,7 +223,7 @@ class WebDispatcher extends Dispatcher
 
         // Initialize APP_PATH if not defined (fallback to BASE_PATH/..)
         if (!defined('APP_PATH')) {
-            $appPath = realpath(constant('BASE_PATH') . '/..');
+            $appPath = realpath(constant('BASE_PATH') . (is_dir(constant('BASE_PATH') . '/../skeleton/Modules') ? '/../skeleton' : '/..'));
             if (!$appPath) {
                 $appPath = dirname(constant('BASE_PATH'));
             }
@@ -258,9 +255,11 @@ class WebDispatcher extends Dispatcher
          * If the class exists and is successfully instantiated, the module blade templates folder
          * is added, if they exist.
          */
-        if (method_exists($controllerClass, 'addTemplatesPath')) {
+        if (method_exists($controllerClass, 'setTemplatesPath')) {
             Debug::message('Templates: ' . $templates_path[0]);
             Debug::message('Templates: ' . $templates_path[1]);
+            $controllerClass->setTemplatesPath($templates_path);
+        } elseif (method_exists($controllerClass, 'addTemplatesPath')) {
             foreach ($templates_path as $path) {
                 $controllerClass->addTemplatesPath($path);
             }

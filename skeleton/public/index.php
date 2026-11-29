@@ -36,25 +36,28 @@ if (!defined('BASE_PATH')) {
 
 // 1. Resolve APP_PATH (The application root)
 if (!defined('APP_PATH')) {
-    $baseAppPath = __DIR__ . '/../';
-    $appPath = realpath($baseAppPath) ?: dirname(__DIR__);
-    define('APP_PATH', $appPath); // Root of the app
+    $appCandidates = [
+        __DIR__ . '/../skeleton', // Deployed layout: public_html/../skeleton
+        __DIR__ . '/..',          // Local development and standard deployments
+        __DIR__,                  // Flat deployments where the app root is public
+    ];
+
+    $appPath = null;
+    foreach ($appCandidates as $candidate) {
+        $resolved = realpath($candidate);
+        if ($resolved !== false && (is_dir($resolved . '/Modules') || is_dir($resolved . '/config'))) {
+            $appPath = $resolved;
+            break;
+        }
+    }
+
+    define('APP_PATH', $appPath ?? (realpath(__DIR__ . '/..') ?: dirname(__DIR__)));
 }
 
 // 2. Resolve ALX_PATH (The framework root)
 if (!defined('ALX_PATH')) {
-    if (is_dir(constant('APP_PATH') . '/src/Infrastructure')) {
-        // Production layout or combined layout: framework is in the same root
-        define('ALX_PATH', constant('APP_PATH'));
-    } elseif (is_dir(constant('APP_PATH') . '/../src/Infrastructure')) {
-        // Alternative layout
-        $alxPath = realpath(constant('APP_PATH') . '/..');
-        define('ALX_PATH', $alxPath ?: dirname(constant('APP_PATH')));
-    } else {
-        // Development fallback
-        $alxPath = realpath(constant('APP_PATH') . '/../');
-        define('ALX_PATH', $alxPath ?: dirname(constant('APP_PATH')));
-    }
+    // Derive the framework root from its loaded class, including Composer installations.
+    define('ALX_PATH', dirname((new ReflectionClass(WebDispatcher::class))->getFileName(), 5));
 }
 
 // 3. Define other constants

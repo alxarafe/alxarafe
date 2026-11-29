@@ -76,3 +76,21 @@ El CSS del tema se carga desde `/themes/{nombre}/css/default.css` y las plantill
 | high-contrast | ✅ | — | `card` | — |
 | vintage | ✅ | — | — | — |
 
+
+## Tema efectivo y aislamiento del renderizado
+
+`PreferenceResolver::theme(Auth::$user)` determina el tema efectivo: cookie
+`alx_theme` válida, preferencia del usuario autenticado, configuración de la
+aplicación y, finalmente, `default`. Los identificadores deben coincidir con un
+tema disponible en la aplicación o el framework; se ignoran valores inválidos,
+incluidas rutas relativas. El controlador de errores fuerza `default` para todos
+los consumidores de la petición: CSS, parciales, componentes y selector.
+
+Se conserva la precedencia: tema de aplicación, tema del framework, módulo de
+aplicación, módulo del framework, plantillas de aplicación y del framework. Cada
+`Template` tiene su propio contenedor Blade y buscador de vistas. Los componentes
+heredan el contexto activo. La caché compilada reside en
+`APP_PATH/var/cache/blade/{tema}/{hash-del-contexto}`; el hash incluye las rutas
+ordenadas, porque los componentes compilados incorporan el override seleccionado.
+El contenedor y las resoluciones estáticas de componentes se delimitan durante el
+renderizado. La caché en disco sigue activa entre peticiones independientes.
