@@ -10,7 +10,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -78,6 +78,9 @@ jobs:
           path: public
 
   deploy:
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     needs: quality
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

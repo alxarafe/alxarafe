@@ -34,7 +34,7 @@ jobs:
 
       - name: Build frontend assets
         run: |
-          npm install
+          npm ci
           npm run dev
           
       - name: Install Composer dependencies
