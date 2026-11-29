@@ -36,7 +36,7 @@
     @endif
 
     <!-- Notifications (Admin feature) -->
-    @if(\Alxarafe\Infrastructure\Auth\Auth::isLogged())
+    @if(\Alxarafe\Infrastructure\Auth\Auth::$user)
         @php
             $notifications = \Modules\Admin\Service\NotificationManager::getUnread();
             $unreadCount = $notifications->count();

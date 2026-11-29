@@ -58,3 +58,39 @@ composer show alxarafe/alxarafe --all
 ```
 
 Deberías ver la nueva versión en la lista de `versions`.
+
+## Despliegue y reinicio de la demo pública (ALX-DEMO-001)
+
+Las constantes son rutas absolutas independientes del directorio de ejecución:
+`BASE_PATH` es la raíz pública, `APP_PATH` la raíz de la aplicación y `ALX_PATH`
+la raíz del framework. Las rutas relativas de módulos registrados parten de
+`APP_PATH`; se admiten rutas absolutas adicionales. Los módulos del framework
+parten de `ALX_PATH/src/Modules`, con precedencia de los controladores de aplicación.
+
+En desarrollo la raíz pública es `skeleton/public`. En Hostinger se mueve a
+`public_html`, junto a `skeleton`, que conserva `Modules` y `config`. Composer se
+ejecuta en la raíz del repositorio: las rutas PSR-4 a `skeleton/Modules` y
+`src/Modules` siguen siendo válidas. El workflow instala las dependencias del
+lock, excluye datos y cachés del artefacto, conserva configuración, subidas y
+`var` remotos y recrea explícitamente `skeleton/var/cache/blade` al finalizar.
+PHP necesita escritura en `APP_PATH/var/cache`; el despliegue aplica 775, que
+requiere además propietario/grupo y umask adecuados en el servidor.
+
+`php skeleton/bin/reset_demo_data.php` exige `demo.enabled: true`. Vacía los datos
+de Agenda y restaura `admin`, `user`, `tester`, `gestor` y `auditor` con contraseña
+`password`. Conserva roles y preferencias existentes; solo `admin` recupera la
+marca de administrador. Las cuentas recreadas mantienen los valores originales
+del seeder, sin rol asignado. No elimina otros usuarios. La restauración de
+cuentas es transaccional e idempotente; los conflictos de nombres producen un
+error explícito. El seeder genérico conserva su ejecución solo en tablas vacías.
+Ambas entradas de reset rechazan instalaciones sin modo demo antes de modificar
+la base de datos. `src/Scripts/reset_demo.php` sigue siendo una reconstrucción
+completa, distinta del reset periódico de Agenda y cuentas. Los errores devuelven
+un código distinto de cero. Los truncados de Agenda no son transaccionales en
+MySQL: hay que resolver el fallo y repetir el reset.
+
+Si la demo no tiene tablas, el reset inicializa el esquema con las migraciones
+existentes. La regresión completa se ejecuta con
+`docker exec -e ALX_DEMO_TEST_HOST=alxarafe_db -w /var/www/html alxarafe_php php vendor/bin/phpunit`;
+crea y elimina una base de prueba con nombre único, sin usar la base configurada
+de la aplicación. CI apunta esta variable a su servicio MySQL.

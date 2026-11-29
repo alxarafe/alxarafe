@@ -21,9 +21,9 @@ trait AlxarafeResourceBridgeTrait
             $controller = static::getControllerName();
             $action = $this->mode;
 
-            $basePath = defined('BASE_PATH') ? constant('BASE_PATH') : __DIR__ . '/../../../../..';
-            $cacheDir = $basePath . '/../var/cache/resources/' . $module . '/' . $controller;
-            $customDir = $basePath . '/../templates/custom/' . $module . '/' . $controller;
+            $basePath = defined('APP_PATH') ? constant('APP_PATH') : __DIR__ . '/../../../../..';
+            $cacheDir = $basePath . '/var/cache/resources/' . $module . '/' . $controller;
+            $customDir = $basePath . '/templates/custom/' . $module . '/' . $controller;
 
             $viewName = $action;
             $customFile = $customDir . '/' . $viewName . '.blade.php';

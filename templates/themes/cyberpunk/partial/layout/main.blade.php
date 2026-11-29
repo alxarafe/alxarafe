@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{!! $me->config->main->language ?? 'en' !!}">
+<html lang="{!! \Alxarafe\Infrastructure\Auth\PreferenceResolver::language(\Alxarafe\Infrastructure\Auth\Auth::$user) !!}">
 <head>
     <title>CYBER::{!! $me->title !!}</title>
     @include('partial.head')

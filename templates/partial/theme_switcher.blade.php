@@ -1,6 +1,6 @@
 @php
     $themes = \Alxarafe\Infrastructure\Lib\Functions::getThemes();
-    $currentTheme = $_COOKIE['alx_theme'] ?? \Alxarafe\Infrastructure\Persistence\Config::getConfig()->main->theme ?? 'default';
+    $currentTheme = \Alxarafe\Infrastructure\Auth\PreferenceResolver::theme(\Alxarafe\Infrastructure\Auth\Auth::$user);
 @endphp
 
 <a class="nav-link dropdown-toggle d-flex align-items-center justify-content-center px-1" 

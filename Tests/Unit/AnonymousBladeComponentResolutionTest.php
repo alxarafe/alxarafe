@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Alxarafe\Infrastructure\Persistence\BladeContainer;
 use Alxarafe\Infrastructure\Persistence\Template;
-use Illuminate\Container\Container;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -27,7 +24,6 @@ final class AnonymousBladeComponentResolutionTest extends TestCase
 
         $this->fixtureRoot = sys_get_temp_dir() . '/alxarafe-blade-components-' . bin2hex(random_bytes(8));
         mkdir($this->fixtureRoot, 0777, true);
-        $this->resetBladeContainer();
     }
 
     protected function tearDown(): void
@@ -38,7 +34,6 @@ final class AnonymousBladeComponentResolutionTest extends TestCase
                 unlink($file);
             }
         }
-        $this->resetBladeContainer();
 
         parent::tearDown();
     }
@@ -48,31 +43,45 @@ final class AnonymousBladeComponentResolutionTest extends TestCase
         $paths = $this->createPrecedenceFixture();
         $cacheBefore = $this->cacheFiles();
 
-        // Characterise the observed failure: the same login is first compiled
-        // with a theme override, then rendered as Default using the fallback.
+        // A theme render must not poison later renders that share the same
+        // view names, even when the Blade cache is warm.
         $cyberpunk = new Template('page/login');
         $cyberpunk->setPaths($paths['cyberpunk']);
         $this->assertRenderedCard($cyberpunk, 'package-theme-card');
-
-        $this->resetBladeContainer();
 
         $default = new Template('page/login');
         $default->setPaths($paths['default']);
         $this->assertRenderedCard($default, 'app-card');
         $this->assertRenderedCard($default, 'app-card'); // warm cache
 
-        $this->resetBladeContainer();
-
         $appTheme = new Template('page/login');
         $appTheme->setPaths($paths['app_theme']);
         $this->assertRenderedCard($appTheme, 'app-theme-card');
-
-        $this->resetBladeContainer();
 
         $fallbackOnly = new Template('page/login');
         $fallbackOnly->setPaths($paths['fallback_only']);
         $this->assertRenderedCard($fallbackOnly, 'package-card');
         $this->assertRenderedCard($fallbackOnly, 'package-card'); // warm cache
+
+        // Reuse earlier renderer objects after another context became active.
+        $this->assertRenderedCard($cyberpunk, 'package-theme-card');
+        $this->assertRenderedCard($default, 'app-card');
+
+        // A fresh PHP request must reuse the persistent cache safely.
+        $script = $this->fixtureRoot . '/request.php';
+        file_put_contents($script, '<?php require $argv[1] . "/vendor/autoload.php"; '
+            . 'define("APP_PATH", $argv[1] . "/skeleton"); define("ALX_PATH", $argv[1]); '
+            . '$t = new \\Alxarafe\\Infrastructure\\Persistence\\Template("page/login"); '
+            . '$t->setPaths(json_decode($argv[2], true)); echo $t->render();');
+        foreach (['default' => 'app-card', 'cyberpunk' => 'package-theme-card'] as $context => $marker) {
+            $command = implode(' ', array_map('escapeshellarg', [
+                PHP_BINARY, $script, constant('ALX_PATH'), json_encode($paths[$context], JSON_THROW_ON_ERROR),
+            ]));
+            exec($command, $lines, $code);
+            self::assertSame(0, $code);
+            self::assertStringContainsString('data-card="' . $marker . '"', implode("\n", $lines));
+            $lines = [];
+        }
 
         $this->createdCacheFiles = array_values(array_diff($this->cacheFiles(), $cacheBefore));
     }
@@ -108,9 +117,9 @@ final class AnonymousBladeComponentResolutionTest extends TestCase
             $template = new Template('page/login');
             $template->setPaths([...array_slice($orderedPaths, $index), $viewRoot]);
             $this->assertRenderedCard($template, $name . '-card');
-            $this->resetBladeContainer();
         }
     }
+
     /**
      * @return array<string, list<string>>
      */
@@ -208,17 +217,10 @@ final class AnonymousBladeComponentResolutionTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/[a-f0-9]{32}::component\.card/', $html);
     }
 
-    private function resetBladeContainer(): void
-    {
-        $property = new ReflectionProperty(Template::class, 'globalContainer');
-        $property->setValue(null, null);
-        Container::setInstance(new BladeContainer());
-    }
-
     /** @return list<string> */
     private function cacheFiles(): array
     {
-        $files = glob(constant('BASE_PATH') . '/../var/cache/blade/*/*') ?: [];
+        $files = glob(constant('APP_PATH') . '/var/cache/blade/*/*/*') ?: [];
         sort($files);
 
         return $files;

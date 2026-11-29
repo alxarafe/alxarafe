@@ -12,9 +12,7 @@
 
 <!-- Dynamic Theme CSS -->
 @php
-    $activeTheme = $_COOKIE['alx_theme']
-        ?? \Alxarafe\Infrastructure\Persistence\Config::getConfig()->main->theme
-        ?? 'default';
+    $activeTheme = \Alxarafe\Infrastructure\Auth\PreferenceResolver::theme(\Alxarafe\Infrastructure\Auth\Auth::$user);
 @endphp
 <link href="/themes/{{ $activeTheme }}/css/default.css?v=0.5.7" rel="stylesheet">
 
@@ -142,4 +140,3 @@
 @stack('css')
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
-

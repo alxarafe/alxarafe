@@ -93,23 +93,34 @@ abstract class Functions
 
     public static function getThemes()
     {
-        $routes = [
-            '/templates/themes',
-            '/src/templates/themes', // Fallback for vendor?
-            '/vendor/alxarafe/alxarafe/templates/themes',
-        ];
-
         $themes = ['default' => 'Default (System)'];
+        $paths = [];
 
-        foreach ($routes as $route) {
-            $path = realpath(constant('ALX_PATH') . $route);
-            if ($path && is_dir($path)) {
-                $dirs = glob($path . '/*', GLOB_ONLYDIR) ?: [];
-                foreach ($dirs as $dir) {
-                    $name = basename($dir);
-                    if ($name !== 'default') {
-                        $themes[$name] = ucfirst($name);
-                    }
+        if (defined('ALX_PATH')) {
+            $routes = [
+                '/templates/themes',
+                '/src/templates/themes',
+                '/vendor/alxarafe/alxarafe/templates/themes',
+            ];
+            foreach ($routes as $route) {
+                $paths[] = constant('ALX_PATH') . $route;
+            }
+        }
+
+        if (defined('APP_PATH')) {
+            $paths[] = constant('APP_PATH') . '/templates/themes';
+        }
+
+        foreach ($paths as $candidate) {
+            $path = realpath($candidate);
+            if ($path === false || !is_dir($path)) {
+                continue;
+            }
+
+            foreach (glob($path . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+                $name = basename($dir);
+                if ($name !== 'default') {
+                    $themes[$name] = ucfirst($name);
                 }
             }
         }

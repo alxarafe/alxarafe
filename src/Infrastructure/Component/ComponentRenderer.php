@@ -4,27 +4,15 @@ namespace Alxarafe\Infrastructure\Component;
 
 use Alxarafe\ResourceController\Component\AbstractField;
 use Alxarafe\ResourceController\Component\Container\AbstractContainer;
+use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Alxarafe\Infrastructure\Persistence\Template;
 
 class ComponentRenderer
 {
-    private static ?Template $renderer = null;
-
     public static function render(object $component, array $extraData = []): string
     {
-        if (self::$renderer === null) {
-            self::$renderer = new Template();
-            
-            // Allow application to override templates
-            if (defined('BASE_PATH')) {
-                self::$renderer->addPath(constant('BASE_PATH') . '/templates');
-            }
-            
-            // Core templates
-            if (defined('ALX_PATH')) {
-                self::$renderer->addPath(constant('ALX_PATH') . '/templates');
-            }
-        }
+        $renderer = Template::current() ?? self::createRenderer();
 
         $viewName = '';
         $data = [];
@@ -60,7 +48,35 @@ class ComponentRenderer
             }
         }
 
-        return (string) self::$renderer->render($viewName, $data);
+        return (string) $renderer->render($viewName, $data);
+    }
+
+    private static function createRenderer(): Template
+    {
+        $renderer = new Template();
+        $theme = PreferenceResolver::theme(Auth::$user);
+
+        $roots = [];
+        foreach (['APP_PATH', 'ALX_PATH'] as $constant) {
+            if (defined($constant)) {
+                $roots[] = rtrim((string) constant($constant), '/');
+            }
+        }
+
+        foreach ($roots as $root) {
+            $themePath = $root . '/templates/themes/' . $theme;
+            if ($theme !== 'default' && is_dir($themePath)) {
+                $renderer->addPath($themePath);
+            }
+        }
+
+        foreach ($roots as $root) {
+            if (is_dir($root . '/templates')) {
+                $renderer->addPath($root . '/templates');
+            }
+        }
+
+        return $renderer;
     }
 
     private static function extractValue(string $field, mixed $record): mixed

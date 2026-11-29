@@ -21,6 +21,7 @@ namespace Modules\Admin\Controller;
 
 use Alxarafe\Infrastructure\Http\Controller\GenericPublicController;
 use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Alxarafe\Infrastructure\Lib\Functions;
 use Alxarafe\Infrastructure\Lib\Messages;
 use Alxarafe\Infrastructure\Lib\Trans;
@@ -122,14 +123,8 @@ class AuthController extends GenericPublicController
     public function doSetTheme(): void
     {
         $theme = filter_input(INPUT_GET, 'theme');
-        if ($theme) {
-            setcookie('alx_theme', $theme, time() + (86400 * 30), '/');
-
-            // Persist to user record if logged in
-            if (Auth::isLogged() && Auth::$user) {
-                Auth::$user->theme = $theme;
-                Auth::$user->save();
-            }
+        if (is_string($theme)) {
+            PreferenceResolver::setTheme($theme, Auth::isLogged() ? Auth::$user : null);
         }
         $redirect = $_SERVER['HTTP_REFERER'] ?? 'index.php';
         Functions::httpRedirect($redirect);
@@ -138,14 +133,8 @@ class AuthController extends GenericPublicController
     public function doSetLang(): void
     {
         $lang = filter_input(INPUT_GET, 'lang');
-        if ($lang) {
-            setcookie('alx_lang', $lang, time() + (86400 * 30), '/');
-
-            // Persist to user record if logged in
-            if (Auth::isLogged() && Auth::$user) {
-                Auth::$user->language = $lang;
-                Auth::$user->save();
-            }
+        if (is_string($lang)) {
+            PreferenceResolver::setLanguage($lang, Auth::isLogged() ? Auth::$user : null);
         }
         $redirect = $_SERVER['HTTP_REFERER'] ?? 'index.php';
         Functions::httpRedirect($redirect);

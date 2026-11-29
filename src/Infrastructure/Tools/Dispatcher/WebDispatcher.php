@@ -27,6 +27,7 @@ use Alxarafe\Infrastructure\Tools\Debug;
 use Modules\Admin\Controller\ErrorController;
 use DebugBar\DebugBarException;
 use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 
 class WebDispatcher extends Dispatcher
 {
@@ -49,7 +50,7 @@ class WebDispatcher extends Dispatcher
                 define('BASE_PATH', dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__));
             }
             if (!defined('APP_PATH')) {
-                $appPath = realpath(BASE_PATH . '/..');
+                $appPath = realpath(BASE_PATH . (is_dir(BASE_PATH . '/../skeleton/Modules') ? '/../skeleton' : '/..'));
                 if (!$appPath) {
                     $appPath = dirname(BASE_PATH);
                 }
@@ -57,14 +58,7 @@ class WebDispatcher extends Dispatcher
             }
 
             if (!defined('ALX_PATH')) {
-                // If src exists in APP_PATH, it means framework and app are in same root
-                if (is_dir(constant('APP_PATH') . '/src/Infrastructure')) {
-                    define('ALX_PATH', constant('APP_PATH'));
-                } else {
-                    // Try to guess from vendor or parent
-                    $alxPath = realpath(constant('APP_PATH') . '/vendor/alxarafe/alxarafe');
-                    define('ALX_PATH', $alxPath ?: dirname(constant('APP_PATH')));
-                }
+                define('ALX_PATH', dirname(__DIR__, 4));
             }
 
             // Asset auto-publication check
@@ -150,7 +144,7 @@ class WebDispatcher extends Dispatcher
 
             echo '<div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">';
             echo '<a href="/" style="background:#e94560; color:white; padding:12px 24px; text-decoration:none; border-radius:8px; font-weight:bold; display:inline-block;">Volver a Inicio</a>';
-            echo '<button onclick="document.cookie=\'alx_theme=default; path=/\'; location.href=\'index.php\';" style="background:#0f3460; color:white; padding:12px 24px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">Reiniciar Tema (Reset)</button>';
+            echo '<a href="/index.php?module=Admin&amp;controller=Auth&amp;action=setTheme&amp;theme=default" style="background:#0f3460; color:white; padding:12px 24px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit; text-decoration:none;">Reiniciar Tema (Reset)</a>';
             echo '</div>';
 
             echo "<h2>Stack Trace</h2>";
@@ -200,45 +194,23 @@ class WebDispatcher extends Dispatcher
             require_once $filename;
         }
 
-        $theme = 'default';
-        $language = \Alxarafe\Infrastructure\Lib\Trans::FALLBACK_LANG;
-
         try {
-            $config = Config::getConfig();
-            if ($config && isset($config->main)) {
-                $theme = $config->main->theme ?? $theme;
-                $language = $config->main->language ?? $language;
-            }
+            $user = Auth::isLogged() ? Auth::$user : null;
         } catch (\Throwable $e) {
-            // Config unavailable — use defaults
+            $user = null;
         }
 
-        try {
-            if (Auth::isLogged() && Auth::$user) {
-                $userTheme = Auth::$user->getTheme();
-                if (!empty($userTheme)) {
-                    $theme = $userTheme;
-                }
-
-                if (!empty(Auth::$user->language)) {
-                    $language = Auth::$user->language;
-                }
-            }
-        } catch (\Throwable $e) {
-            // Auth/DB unavailable — continue without user preferences
-        }
-
-        if (isset($_COOKIE['alx_theme'])) {
-            $theme = $_COOKIE['alx_theme'];
-        }
-        if (isset($_COOKIE['alx_lang'])) {
-            $language = $_COOKIE['alx_lang'];
-        }
-
-        // Emergency fallback: If it's an error controller, force default theme
+        // Error pages must never depend on a user-selected theme that may be
+        // the cause of the failure. The override is request-scoped so every
+        // consumer (Template, ViewController, partials) resolves the same theme.
         if ($module === 'Admin' && $controller === 'Error') {
-            $theme = 'default';
+            PreferenceResolver::overrideThemeForRequest('default');
+        } else {
+            PreferenceResolver::clearThemeOverride();
         }
+
+        $theme = PreferenceResolver::theme($user);
+        $language = PreferenceResolver::language($user);
 
         \Alxarafe\Infrastructure\Lib\Trans::setLang($language);
 
@@ -251,7 +223,7 @@ class WebDispatcher extends Dispatcher
 
         // Initialize APP_PATH if not defined (fallback to BASE_PATH/..)
         if (!defined('APP_PATH')) {
-            $appPath = realpath(constant('BASE_PATH') . '/..');
+            $appPath = realpath(constant('BASE_PATH') . (is_dir(constant('BASE_PATH') . '/../skeleton/Modules') ? '/../skeleton' : '/..'));
             if (!$appPath) {
                 $appPath = dirname(constant('BASE_PATH'));
             }
@@ -283,9 +255,11 @@ class WebDispatcher extends Dispatcher
          * If the class exists and is successfully instantiated, the module blade templates folder
          * is added, if they exist.
          */
-        if (method_exists($controllerClass, 'addTemplatesPath')) {
+        if (method_exists($controllerClass, 'setTemplatesPath')) {
             Debug::message('Templates: ' . $templates_path[0]);
             Debug::message('Templates: ' . $templates_path[1]);
+            $controllerClass->setTemplatesPath($templates_path);
+        } elseif (method_exists($controllerClass, 'addTemplatesPath')) {
             foreach ($templates_path as $path) {
                 $controllerClass->addTemplatesPath($path);
             }

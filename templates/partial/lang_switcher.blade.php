@@ -1,17 +1,9 @@
 @php
     $languagesData = \Alxarafe\Infrastructure\Lib\Trans::getAvailableLanguagesWithFlags();
 
-    // Preference order: Cookie > User > Company Config > Fallback
-    $cookieLang = $_COOKIE['alx_lang'] ?? null;
-    $userLang = \Alxarafe\Infrastructure\Auth\Auth::$user->language ?? null;
-
-    $configLang = null;
-    try {
-        $configLang = \Alxarafe\Infrastructure\Persistence\Config::getConfig()->main->language ?? null;
-    } catch (\Throwable $e) {}
-
-    $currentLang = $cookieLang ?? $userLang ?? $configLang ?? \Alxarafe\Infrastructure\Lib\Trans::FALLBACK_LANG;
-    $isUserSelection = !empty($cookieLang) || !empty($userLang);
+    $currentLang = \Alxarafe\Infrastructure\Auth\PreferenceResolver::language(\Alxarafe\Infrastructure\Auth\Auth::$user);
+    $isUserSelection = ($_COOKIE['alx_lang'] ?? null) === $currentLang
+        || (\Alxarafe\Infrastructure\Auth\Auth::$user->language ?? null) === $currentLang;
     $currentFlag = $languagesData[$currentLang]['flag'] ?? 'un';
 @endphp
 

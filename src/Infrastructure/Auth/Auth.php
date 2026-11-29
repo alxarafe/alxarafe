@@ -43,8 +43,11 @@ abstract class Auth
 
     public static function isLogged(): bool
     {
-        if (defined('ALX_TESTING') && defined('ALX_TEST_USER')) {
-            if (!self::$user && !empty(ALX_TEST_USER)) {
+        self::$user = null;
+
+        $hasAuthenticationCookies = isset($_COOKIE[self::COOKIE_USER]) || isset($_COOKIE[self::COOKIE_NAME]);
+        if (!$hasAuthenticationCookies && defined('ALX_TESTING') && defined('ALX_TEST_USER')) {
+            if (!empty(ALX_TEST_USER)) {
                 // Mock user object
                 self::$user = new User();
                 self::$user->id = 1;
@@ -61,20 +64,18 @@ abstract class Auth
         }
 
         try {
-            /** @var User|null $user */
-            $user = User::find($userId);
-            self::$user = $user;
-        } catch (\Exception $e) {
+            /** @var User|null $candidate */
+            $candidate = User::find($userId);
+        } catch (\Throwable $e) {
             return false;
         }
 
-        if (!self::$user) {
+        if (!$candidate || !is_string($candidate->token) || !hash_equals($candidate->token, (string)$token)) {
             return false;
         }
 
-
-
-        return self::$user->token === $token;
+        self::$user = $candidate;
+        return true;
     }
 
     /**
@@ -114,6 +115,10 @@ abstract class Auth
         $user = User::find($userId);
         self::$user = $user;
 
+        // Anonymous preferences must not override the authenticated user's
+        // persisted preferences during or after login.
+        PreferenceResolver::clearPersonalCookies();
+
         $token = self::generateToken();
 
         if (isset(self::$user)) {
@@ -131,6 +136,8 @@ abstract class Auth
 
         setcookie(self::COOKIE_USER, (string)$userId, $cookie_options);
         setcookie(self::COOKIE_NAME, $token, $cookie_options);
+
+        PreferenceResolver::synchronizeForUser(self::$user);
     }
 
     private static function generateToken(): string
@@ -151,6 +158,7 @@ abstract class Auth
         setcookie(self::COOKIE_USER, '', $cookie_options);
         setcookie(self::COOKIE_NAME, '', $cookie_options);
         self::$user = null;
+        PreferenceResolver::clearPersonalCookies();
     }
 
     /**

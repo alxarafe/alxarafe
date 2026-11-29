@@ -75,3 +75,21 @@ The theme's CSS is loaded from `/themes/{name}/css/default.css` and Blade templa
 | cyberpunk | ✅ + SCSS | ✅ complete | `card`, `menu_item`, `select` | `main_menu`, `user_menu` |
 | high-contrast | ✅ | — | `card` | — |
 | vintage | ✅ | — | — | — |
+
+## Effective theme and rendering isolation
+
+`PreferenceResolver::theme(Auth::$user)` is the authority for the effective theme:
+valid `alx_theme` cookie, authenticated user preference, application configuration,
+then `default`. Identifiers must match an available application or framework theme;
+invalid values (including traversal strings) are ignored. An error-controller
+request overrides the effective theme to `default` for every consumer, including
+CSS, partials, anonymous components and the theme selector.
+
+Template precedence remains application theme, framework theme, application
+module, framework module, application templates, framework templates. Each
+`Template` owns its Blade container and view finder. Component rendering inherits
+the active template context. Compiled files live under
+`APP_PATH/var/cache/blade/{theme}/{search-context-hash}`: the hash includes ordered
+search paths because compiled anonymous components embed their selected override.
+Containers and static component lookup caches are scoped during rendering; disk
+caching remains enabled, including across independent requests.

@@ -21,6 +21,7 @@ namespace Alxarafe\Infrastructure\Persistence\Frontend;
 
 use Alxarafe\Infrastructure\Persistence\Config;
 use Alxarafe\Infrastructure\Auth\Auth;
+use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Alxarafe\Infrastructure\Lib\Trans;
 
 /**
@@ -44,10 +45,7 @@ class ThemeManager
 
     public function getActiveSkin(): string
     {
-        if (class_exists(Auth::class) && Auth::isLogged() && !empty(Auth::$user->theme)) {
-            return Auth::$user->theme;
-        }
-        return $this->activeSkin;
+        return PreferenceResolver::theme(Auth::$user);
     }
 
     /**
