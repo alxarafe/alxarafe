@@ -150,12 +150,43 @@ final class ThemeRenderingIsolationTest extends TestCase
         self::assertStringContainsString('cyber-rightbar', $this->renderUserMenu());
     }
 
+    public function testPageHeaderVisibilityAcrossThemes(): void
+    {
+        foreach (array_keys(Functions::getThemes()) as $theme) {
+            $_COOKIE[PreferenceResolver::THEME_COOKIE] = $theme;
+            foreach ([null, false, true] as $hide) {
+                foreach (['Theme test', ''] as $title) {
+                    $data = ['me' => $this->controllerStub($title), 'title' => $title];
+                    if ($hide !== null) {
+                        $data['hide_page_title'] = $hide;
+                    }
+                    $html = $this->render('partial.layout.main', $data);
+                    $dom = new \DOMDocument();
+                    @$dom->loadHTML($html);
+                    $xpath = new \DOMXPath($dom);
+                    $headings = $xpath->query('//h1');
+                    $message = $theme . ': ' . var_export($hide, true) . ': ' . $title;
+                    self::assertSame($hide === true || $title === '' ? 0 : ($theme === 'cyberpunk' ? 1 : 2), $headings->length, $message);
+                    foreach ($headings as $heading) {
+                        self::assertStringContainsString('THEME TEST', strtoupper($heading->textContent), $message);
+                    }
+                    if ($theme === 'cyberpunk') {
+                        self::assertStringContainsString('cyber-sidebar-col', $html);
+                        self::assertStringContainsString('cyber-actions', $html);
+                    } else {
+                        self::assertStringContainsString('global-actions-container', $html);
+                    }
+                }
+            }
+        }
+    }
+
     private function renderUserMenu(): string
     {
         return $this->render('partial.user_menu');
     }
 
-    private function render(string $view): string
+    private function render(string $view, array $data = []): string
     {
         $theme = PreferenceResolver::theme(Auth::$user);
         $paths = [];
@@ -178,18 +209,18 @@ final class ThemeRenderingIsolationTest extends TestCase
         $template = new Template($view);
         $template->setPaths($paths);
 
-        return (string) $template->render(null, [
+        return (string) $template->render(null, array_replace([
             'me' => $this->controllerStub(),
             'title' => 'Theme test',
             'main_menu' => [],
             'user_menu' => [],
-        ]);
+        ], $data));
     }
 
-    private function controllerStub(): object
+    private function controllerStub(string $title = 'Theme test'): object
     {
-        return new class {
-            public string $title = 'Theme test';
+        return new class($title) {
+            public function __construct(public string $title) {}
             public ?string $backUrl = null;
             public array $alerts = [];
 

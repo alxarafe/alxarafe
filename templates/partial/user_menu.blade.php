@@ -53,7 +53,9 @@
                     <a href="{!! $me->backUrl !!}" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-arrow-left"></i></a>
                 @endif
                 @include('partial.project_menu')
+                @if (!($hide_page_title ?? false) && trim((string) ($title ?? '')) !== '')
                 <h1 class="h4 mb-0 text-dark font-weight-bold text-truncate" title="{{ $title ?? '' }}">{{ $title ?? '' }}</h1>
+                @endif
             </div>
         </div>
 
