@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="{!! \Alxarafe\Infrastructure\Auth\PreferenceResolver::language(\Alxarafe\Infrastructure\Auth\Auth::$user) !!}">
 <head>
-    <title>CYBER::{!! $me->title !!}</title>
-    @include('partial.head')
+    @include('partial.head', ['documentTitlePrefix' => 'CYBER::'])
 </head>
 <body class="cyber-shell">
 

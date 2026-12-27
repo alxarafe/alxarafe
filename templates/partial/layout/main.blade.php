@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="{!! \Alxarafe\Infrastructure\Auth\PreferenceResolver::language(\Alxarafe\Infrastructure\Auth\Auth::$user) !!}">
 <head>
-    <title>{!! $me->title !!}</title>
     @include('partial.head')
 </head>
 <body>
