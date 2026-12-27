@@ -138,7 +138,7 @@ class PdfService
             mkdir($cachePath, 0755, true);
         }
 
-        $blade = new \Jenssegers\Blade\Blade($viewPaths, $cachePath);
+        $blade = new \Alxarafe\Infrastructure\Persistence\Blade($viewPaths, $cachePath);
         return $blade->render($template, $data);
     }
 

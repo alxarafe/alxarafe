@@ -14,7 +14,7 @@ Alxarafe includes a robust **PHPUnit** configuration integrated with Docker, des
 
 The testing environment is containerized and relies on the following pillars:
 
-1.  **Docker Container (`alxarafe_php`)**: All tests run inside the PHP container to ensure consistency with the production environment (same extensions, PHP version 8.5+).
+1.  **Docker Container (`alxarafe_php`)**: All tests run inside the PHP container to ensure consistency with the production environment (same extensions, PHP 8.5 default, PHP 8.4+ supported). CI runs the suite on PHP 8.4 and 8.5.
 2.  **Isolated Database (`alxarafe_test`)**:
     *   When tests start, the system automatically connects to a dedicated database called `alxarafe_test`.
     *   This database is automatically created and migrated if it doesn't exist.

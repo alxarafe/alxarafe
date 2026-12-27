@@ -1,6 +1,6 @@
 # Alxarafe
 
-![Versión de PHP](https://img.shields.io/badge/PHP-8.2+-blueviolet?style=flat-square)
+![Versión de PHP](https://img.shields.io/badge/PHP-8.4+-blueviolet?style=flat-square)
 ![CI](https://github.com/alxarafe/alxarafe/actions/workflows/ci.yml/badge.svg)
 ![Tests](https://github.com/alxarafe/alxarafe/actions/workflows/tests.yml/badge.svg)
 [![Informe de calidad](https://img.shields.io/badge/quality-report-brightgreen?style=flat-square)](https://alxarafe.github.io/alxarafe/quality/)
@@ -16,6 +16,8 @@ Consulte el archivo [LICENSE](https://github.com/alxarafe/alxarafe/blob/develop/
 Otras licencias aplican para algunas dependencias incluidas. Consulte [COPYRIGHT](https://github.com/alxarafe/alxarafe/blob/develop/COPYRIGHT.md) para obtener la lista completa.
 
 ## INSTALACIÓN
+
+Requiere PHP 8.4 o superior; PHP 8.5 es el entorno recomendado y predeterminado en Docker.
 
 ### Desarrollo local con Docker
 

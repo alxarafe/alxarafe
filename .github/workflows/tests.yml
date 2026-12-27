@@ -7,9 +7,10 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    container:
-      image: rsanjose/php851:latest
-      options: --user root
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
 
     services:
       mysql:
@@ -29,16 +30,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configure Git Safe Directory
-        run: git config --global --add safe.directory /__w/alxarafe/alxarafe
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_mysql, xml, zip
+          coverage: none
+          tools: composer:v2
 
       - name: Install Composer deps
         run: composer install --no-interaction --no-progress
 
       - name: PHPUnit Tests
         env:
-          ALX_DEMO_TEST_HOST: mysql
-          DB_HOST: mysql
+          ALX_DEMO_TEST_HOST: 127.0.0.1
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
           DB_USER: root
           DB_PASS: root
         run: vendor/bin/phpunit

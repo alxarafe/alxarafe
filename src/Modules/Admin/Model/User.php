@@ -103,6 +103,13 @@ final class User extends Model
         return $this->belongsTo(\Modules\Admin\Model\Role::class);
     }
 
+    public function getRole(): ?Role
+    {
+        /** @var Role|null $role */
+        $role = $this->role()->first();
+        return $role;
+    }
+
     /**
      * Check if the user has a permission.
      * 

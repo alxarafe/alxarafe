@@ -62,7 +62,7 @@ Gestiona compilación y renderizado de plantillas Blade.
 
 ## `BladeContainer`
 
-Wrapper singleton sobre `Jenssegers\Blade\Blade`.
+Wrapper Blade independiente construido sobre `Illuminate\View`, en sustitución de la antigua dependencia `Jenssegers\Blade\Blade`.
 
 ## `Seeder` (abstract)
 

@@ -159,7 +159,7 @@ Manages Blade template compilation and rendering. Wraps `BladeContainer` with pa
 **Namespace:** `Alxarafe\Base\BladeContainer`  
 **Source:** [BladeContainer.php](file:///home/rsanjose/Desarrollo/Alxarafe/alxarafe/src/Core/Base/BladeContainer.php)
 
-Singleton wrapper around `Jenssegers\Blade\Blade`. Manages the Blade instance lifecycle with dynamic path registration.
+Internal standalone Blade wrapper built over `Illuminate\View`, replacing the former `Jenssegers\Blade\Blade` dependency.
 
 ---
 

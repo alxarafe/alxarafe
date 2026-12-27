@@ -157,10 +157,10 @@ graph TD
 
 | Package | Version | Use |
 |---|---|---|
-| `illuminate/database` | ^10.48 | Eloquent ORM, Query Builder, Schema Builder |
-| `illuminate/view` | ^10.48 | Blade template compilation |
-| `illuminate/events` | ^10.48 | Event dispatcher (required by Illuminate) |
-| `jenssegers/blade` | ^2.0 | Standalone Blade container |
+| `illuminate/database` | ^12.0 | Eloquent ORM, Query Builder, Schema Builder |
+| `illuminate/view` | ^12.0 | Blade template compilation |
+| `illuminate/events` | ^12.0 | Event dispatcher (required by Illuminate) |
+| `Alxarafe\Infrastructure\Persistence\Blade` | internal | Standalone Blade wrapper over `illuminate/view` |
 | `symfony/translation` | ^6.4 / ^7.0 | i18n translation layer |
 | `symfony/yaml` | ^6.4 / ^7.0 | YAML language file parsing |
 | `symfony/mailer` | ^7.2 | Email sending service |
@@ -168,3 +168,5 @@ graph TD
 | `erusev/parsedown` | ^1.7 | Markdown to HTML conversion |
 | `dompdf/dompdf` | ^3.1 | HTML to PDF generation |
 | `symfony/var-dumper` | ^6.4 / ^7.0 | Enhanced debugging output |
+
+> Illuminate 13 is currently blocked because `alxarafe/resource-eloquent` requires `illuminate/database` `^10.0 || ^11.0 || ^12.0`. `jenssegers/blade` was removed because it capped `illuminate/view` at version 11; the internal Blade wrapper uses `illuminate/view` 12 directly.

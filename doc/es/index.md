@@ -1,6 +1,6 @@
 # Alxarafe Microframework – Referencia Técnica
 
-**Alxarafe** es un microframework PHP 8.2+ diseñado para el desarrollo rápido de aplicaciones web modulares y APIs RESTful. Proporciona una capa delgada y con opinión sobre componentes estándar de la industria (Illuminate ORM, Blade, Symfony Translation) siguiendo estrictamente la filosofía de **Convención sobre Configuración**.
+**Alxarafe** es un microframework PHP 8.4+ diseñado para el desarrollo rápido de aplicaciones web modulares y APIs RESTful. Proporciona una capa delgada y con opinión sobre componentes estándar de la industria (Illuminate ORM, Blade, Symfony Translation) siguiendo estrictamente la filosofía de **Convención sobre Configuración**.
 
 ## Principios de Diseño
 
@@ -14,7 +14,7 @@
 
 ## Requisitos del Sistema
 
-- PHP ≥ 8.2
+- PHP ≥ 8.4 (PHP 8.5 recomendado)
 - Composer
 - Extensiones requeridas: `ext-pdo`, `ext-json`, `ext-openssl`
 - Base de datos: MySQL 5.7+ / MariaDB 10.3+ o PostgreSQL 12+

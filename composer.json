@@ -21,22 +21,21 @@
     "process-timeout": 0
   },
   "require": {
-    "php": "^8.2",
+    "php": "^8.4",
     "alxarafe/resource-controller": "^0.2.2",
     "alxarafe/resource-eloquent": "^0.1.2",
     "firebase/php-jwt": "^7.0",
-    "illuminate/database": "^10.48",
-    "illuminate/events": "^10.48",
-    "illuminate/view": "^10.48",
-    "jenssegers/blade": "^2.0",
+    "illuminate/database": "^12.0",
+    "illuminate/events": "^12.0",
+    "illuminate/view": "^12.0",
     "psr/log": "^3.0",
     "symfony/translation": "^6.4 || ^7.0",
     "symfony/var-dumper": "^6.4 || ^7.0",
-    "symfony/yaml": "^6.4 || ^7.0",
+    "symfony/yaml": "^6.4.50 || ^7.4.23",
     "ext-pdo": "*",
     "erusev/parsedown": "^1.7",
-    "symfony/mailer": "^7.2",
-    "dompdf/dompdf": "^3.1"
+    "symfony/mailer": "^7.4.27",
+    "dompdf/dompdf": "^3.1.6"
   },
   "autoload": {
     "psr-4": {
@@ -76,5 +75,11 @@
     "collect-feedback": [
       "php src/Scripts/collect_feedback.php"
     ]
+  },
+  "conflict": {
+    "masterminds/html5": "<=2.11.0",
+    "nesbot/carbon": "<3.17.0",
+    "symfony/mime": "<6.4.53 || >=7.0.0 <7.4.27 || >=8.0.0 <8.1.15 || >=8.2.0 <8.2.2",
+    "symfony/polyfill-intl-idn": ">=1.17.1 <1.38.1"
   }
 }

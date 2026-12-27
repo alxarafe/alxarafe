@@ -1,6 +1,6 @@
-# Diagnóstico y Plan de Adaptación a PHP 8.5.1 - Alxarafe
+# Diagnóstico y Plan de Adaptación a PHP 8.5 - Alxarafe
 
-Este documento resume el estado actual del núcleo de **Alxarafe** y propone una hoja de ruta para aprovechar las capacidades de **PHP 8.5.1**.
+Este documento resume el estado actual del núcleo de **Alxarafe** y propone una hoja de ruta para aprovechar las capacidades de **PHP 8.5**. Alxarafe requiere PHP 8.4 o superior y utiliza PHP 8.5 como entorno de referencia.
 
 ## 1. Diagnóstico General de la Arquitectura
 
@@ -14,7 +14,7 @@ El núcleo del microframework presenta una base sólida pero con una deuda técn
 
 ---
 
-## 2. Recomendaciones de Mejora para PHP 8.5.1
+## 2. Recomendaciones de Mejora para PHP 8.5
 
 ### A. Implementación de Property Hooks (PHP 8.4+)
 Sustituir la lógica de métodos mágicos en `DtoTrait` por hooks nativos. Esto permite validaciones y transformaciones de datos directamente en la definición de la propiedad, mejorando el rendimiento y la legibilidad.
@@ -41,8 +41,8 @@ Asegurar que todos los archivos incluyan `declare(strict_types=1);` y que todos 
     *   Refactorizar `DtoTrait` para usar Property Hooks.
     *   Introducir clases de datos para las configuraciones.
 2.  **Fase 2: Limpieza de Dependencias**
-    *   Actualizar componentes de Illuminate a la versión 11.
-    *   Evaluar la sustitución de `jenssegers/blade` por el motor nativo de Illuminate\View.
+    *   Usar componentes de Illuminate 12.x; Illuminate 13 sigue bloqueado hasta que `alxarafe/resource-eloquent` lo soporte.
+    *   Sustituir `jenssegers/blade` por el wrapper interno sobre `Illuminate\View` nativo (completado).
 3.  **Fase 3: Refactorización del Flujo de Ejecución**
     *   Migrar el `Dispatcher` a un modelo basado en eventos o middleware.
     *   Eliminar llamadas a `die()` y centralizar la gestión de respuestas HTTP.

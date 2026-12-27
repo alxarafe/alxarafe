@@ -27,8 +27,7 @@ use Illuminate\Database\Eloquent\Model as EloquentModel;
 /**
  * Base Model class extending Eloquent.
  *
- * @mixin \Illuminate\Database\Eloquent\Builder
- * @mixin \Illuminate\Database\Query\Builder
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
  */
 abstract class Model extends EloquentModel
 {

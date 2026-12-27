@@ -25,7 +25,10 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.5'
+          extensions: dom, mbstring, pdo_mysql, xml, zip
+          coverage: none
+          tools: composer:v2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -39,7 +42,7 @@ jobs:
           
       - name: Install Composer dependencies
         run: |
-          composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs
+          composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Publish framework assets (manual)
         run: |
@@ -84,7 +87,7 @@ jobs:
             set -e
             cd domains/alxarafe.com/
             # Use specific PHP version for composer on Hostinger
-            /opt/cloudlinux/alt-php82/root/usr/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --ignore-platform-reqs
+            /opt/cloudlinux/alt-php85/root/usr/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader
 
             # Invalidate the real runtime cache, preserving all other app data.
             rm -rf skeleton/var/cache/blade

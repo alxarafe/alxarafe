@@ -22,7 +22,6 @@ namespace Alxarafe\Infrastructure\Persistence;
 use Alxarafe\Infrastructure\Auth\Auth;
 use Alxarafe\Infrastructure\Auth\PreferenceResolver;
 use Illuminate\View\Component;
-use Jenssegers\Blade\Blade;
 
 class Template
 {

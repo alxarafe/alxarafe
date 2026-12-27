@@ -20,6 +20,7 @@ cp .env.example .env
 
 If necessary, you can adapt the key parameters within this file, such as:
 
+*   **PHP_VERSION**: PHP version for the container (default `8.5`; minimum supported is `8.4`).
 *   **HTTP_PORT**: Port to access the web application (default `8081`).
 *   **MARIADB_PORT**: Exposed database port (default `3399`).
 *   **PHPMYADMIN_PORT**: Port for phpMyAdmin (default `9081`).
@@ -31,7 +32,7 @@ If necessary, you can adapt the key parameters within this file, such as:
 The environment spins up the following containers:
 
 1.  **alxarafe_nginx**: Alpine web server configured to serve the project.
-2.  **alxarafe_php**: PHP 8.3 interpreter with necessary extensions and Xdebug configured.
+2.  **alxarafe_php**: PHP 8.5 interpreter (PHP 8.4+ supported) with the necessary extensions.
 3.  **alxarafe_db**: MariaDB 10.11 database.
 4.  **alxarafe_phpmyadmin**: Web interface to manage the database.
 5.  **alxarafe_node**: Container for frontend dependency management (npm) and asset compilation.

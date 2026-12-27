@@ -29,6 +29,7 @@ services:
             args:
                 - USER_ID=${USER_ID}
                 - GROUP_ID=${GROUP_ID}
+                - PHP_VERSION=${PHP_VERSION}
         networks:
             - alxarafe_network
         volumes:

@@ -21,6 +21,7 @@ namespace Modules\Admin\Service;
 
 use Modules\Admin\Model\Notification;
 use Alxarafe\Infrastructure\Auth\Auth;
+use Illuminate\Database\Eloquent\Builder;
 
 class NotificationManager
 {
@@ -61,7 +62,7 @@ class NotificationManager
 
         /** @var \Illuminate\Database\Eloquent\Collection $notifications */
         $notifications = Notification::where('read', false)
-            ->where(function ($query) use ($userId) {
+            ->where(function (Builder $query) use ($userId) {
                 $query->where('user_id', $userId)
                     ->orWhereNull('user_id');
             })
@@ -84,7 +85,7 @@ class NotificationManager
         }
 
         /** @var \Illuminate\Database\Eloquent\Collection $notifications */
-        $notifications = Notification::where(function ($query) use ($userId) {
+        $notifications = Notification::where(function (Builder $query) use ($userId) {
             $query->where('user_id', $userId)
                 ->orWhereNull('user_id');
         })

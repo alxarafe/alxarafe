@@ -20,6 +20,7 @@ cp .env.example .env
 
 Si es necesario, puedes adaptar los parámetros clave dentro de este archivo, tales como:
 
+*   **PHP_VERSION**: Versión de PHP para el contenedor (por defecto `8.5`; mínimo soportado `8.4`).
 *   **HTTP_PORT**: Puerto para acceder a la aplicación web (por defecto `8081`).
 *   **MARIADB_PORT**: Puerto expuesto de la base de datos (por defecto `3399`).
 *   **PHPMYADMIN_PORT**: Puerto para phpMyAdmin (por defecto `9081`).
@@ -31,7 +32,7 @@ Si es necesario, puedes adaptar los parámetros clave dentro de este archivo, ta
 El entorno levanta los siguientes contenedores:
 
 1.  **alxarafe_nginx**: Servidor web Alpine configurado para servir el proyecto.
-2.  **alxarafe_php**: Intérprete PHP 8.3 con las extensiones necesarias y Xdebug configurado.
+2.  **alxarafe_php**: Intérprete PHP 8.5 (PHP 8.4+ soportado) con las extensiones necesarias.
 3.  **alxarafe_db**: Base de datos MariaDB 10.11.
 4.  **alxarafe_phpmyadmin**: Interfaz web para gestionar la base de datos.
 5.  **alxarafe_node**: Contenedor para la gestión de dependencias frontend (npm) y compilación de activos.
