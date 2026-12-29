@@ -40,6 +40,12 @@
   },
   "homepage": "https://github.com/alxarafe/alxarafe#readme",
   "overrides": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "vitepress": {
+      "vite": "6.4.6"
+    },
+    "css-loader": {
+      "semver": "7.8.6"
+    }
   }
 }
